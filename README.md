@@ -143,11 +143,30 @@ current official lists, feel free to edit `data/problems.json` (or
 `data/seed_problems.py` and re-run it) directly.
 
 
-## How to run?
+## 🚀 How to Run
 
-cd dsa-tracker
-pip install -r requirements.txt
-python app.py
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   ```
 
-Then open http://127.0.0.1:5000
+2. Navigate to the project directory:
+   ```bash
+   cd neetcode-blind75-tracker
+   ```
+
+3. Install the required dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Start the Flask application:
+   ```bash
+   python app.py
+   ```
+
+5. Open your browser and visit:
+   ```
+   http://127.0.0.1:5000
+   ```
 
