@@ -1,0 +1,365 @@
+{
+  "Two Sum": {
+    "code": "class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        Map<Integer, Integer> seen = new HashMap<>(); // value -> index\n        for (int i = 0; i < nums.length; i++) {\n            int complement = target - nums[i];\n            if (seen.containsKey(complement)) {\n                return new int[] { seen.get(complement), i };\n            }\n            seen.put(nums[i], i);\n        }\n        return new int[] {};\n    }\n}",
+    "explanation": [
+      "Create a HashMap that maps a value we've already seen to its index.",
+      "Iterate through the array once. For each number, compute the complement (target - current number).",
+      "If the complement already exists in the map, we've found our pair — return the stored index and the current index.",
+      "Otherwise, store the current number and its index in the map and continue.",
+      "This turns an O(n^2) brute-force pair search into a single O(n) pass."
+    ],
+    "dry_run": "nums = [2,7,11,15], target = 9\ni=0: num=2, complement=7, map empty -> put {2:0}\ni=1: num=7, complement=2, map has 2 at index 0 -> return [0,1]",
+    "time_complexity": "O(n) — one pass through the array with O(1) average HashMap lookups.",
+    "space_complexity": "O(n) — the HashMap can store up to n elements.",
+    "alternatives": [
+      "Brute force: nested loops checking every pair — O(n^2) time, O(1) space.",
+      "Sort + two pointers — O(n log n) time, but loses original indices unless tracked separately."
+    ],
+    "key_concepts": ["Hash Maps", "Complement search", "Single-pass array scanning"],
+    "common_mistakes": [
+      "Using the same element twice (must check complement exists before inserting current number, or ensure indices differ).",
+      "Returning values instead of indices when the problem asks for indices.",
+      "Not handling duplicate values correctly (e.g. nums=[3,3], target=6) — the map-based approach handles this naturally since we check before inserting."
+    ]
+  },
+  "Contains Duplicate": {
+    "code": "class Solution {\n    public boolean containsDuplicate(int[] nums) {\n        Set<Integer> seen = new HashSet<>();\n        for (int num : nums) {\n            if (!seen.add(num)) {\n                return true; // add() returns false if it was already present\n            }\n        }\n        return false;\n    }\n}",
+    "explanation": [
+      "Use a HashSet to track numbers we've already encountered.",
+      "For each number, try to add it to the set. Set.add() returns false if the element already existed.",
+      "If add() returns false, we found a duplicate and can return true immediately.",
+      "If we finish the loop without finding a duplicate, return false."
+    ],
+    "dry_run": "nums = [1,2,3,1]\nadd(1)->true, add(2)->true, add(3)->true, add(1)->false => return true",
+    "time_complexity": "O(n) — single pass, O(1) average HashSet operations.",
+    "space_complexity": "O(n) — worst case all elements are unique and stored in the set.",
+    "alternatives": [
+      "Sort the array first, then check adjacent elements for equality — O(n log n) time, O(1) extra space (if in-place sort allowed).",
+      "Brute force pairwise comparison — O(n^2) time, O(1) space."
+    ],
+    "key_concepts": ["Hash Sets", "Early exit optimization"],
+    "common_mistakes": [
+      "Using a List instead of a Set, which makes contains() checks O(n) and degrades overall complexity to O(n^2).",
+      "Forgetting the array could be empty or have one element — should return false safely (loop just doesn't find duplicates)."
+    ]
+  },
+  "Valid Anagram": {
+    "code": "class Solution {\n    public boolean isAnagram(String s, String t) {\n        if (s.length() != t.length()) return false;\n        int[] counts = new int[26];\n        for (int i = 0; i < s.length(); i++) {\n            counts[s.charAt(i) - 'a']++;\n            counts[t.charAt(i) - 'a']--;\n        }\n        for (int c : counts) {\n            if (c != 0) return false;\n        }\n        return true;\n    }\n}",
+    "explanation": [
+      "First check the lengths — anagrams must have the same length.",
+      "Use a fixed-size array of 26 counters (assuming lowercase English letters) to track character frequency differences.",
+      "Increment the counter for each character in s, decrement for each character in t.",
+      "If s and t are true anagrams, every counter ends at exactly 0.",
+      "Scan the counts array; any nonzero value means the strings aren't anagrams."
+    ],
+    "dry_run": "s='anagram', t='nagaram'\nAfter processing, each letter count nets to 0 since both strings contain the same letters the same number of times -> return true",
+    "time_complexity": "O(n) where n is the string length.",
+    "space_complexity": "O(1) — fixed-size 26-element array regardless of input size.",
+    "alternatives": [
+      "Sort both strings and compare — O(n log n) time, O(n) space for the sorted copies.",
+      "Use a HashMap<Character,Integer> for Unicode support beyond lowercase letters — O(n) time, O(k) space where k is the alphabet size."
+    ],
+    "key_concepts": ["Frequency counting", "Fixed-size arrays as hash maps"],
+    "common_mistakes": [
+      "Forgetting the early length check, which wastes work or causes index errors.",
+      "Assuming only lowercase letters when the problem may include uppercase or unicode — use a HashMap in that case."
+    ]
+  },
+  "Group Anagrams": {
+    "code": "class Solution {\n    public List<List<String>> groupAnagrams(String[] strs) {\n        Map<String, List<String>> groups = new HashMap<>();\n        for (String s : strs) {\n            char[] chars = s.toCharArray();\n            Arrays.sort(chars);\n            String key = new String(chars);\n            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(s);\n        }\n        return new ArrayList<>(groups.values());\n    }\n}",
+    "explanation": [
+      "Anagrams share the same characters, so sorting each string's characters produces a canonical 'signature'.",
+      "Use a HashMap keyed by this sorted signature; each bucket collects all original strings that share it.",
+      "computeIfAbsent creates a new list for a signature the first time it's seen.",
+      "After processing all strings, the map's values are exactly the grouped anagrams."
+    ],
+    "dry_run": "strs=['eat','tea','tan','ate','nat','bat']\n'eat'->'aet', 'tea'->'aet', 'tan'->'ant', 'ate'->'aet', 'nat'->'ant', 'bat'->'abt'\nGroups: {aet:[eat,tea,ate], ant:[tan,nat], abt:[bat]}",
+    "time_complexity": "O(n * k log k) where n is number of strings and k is the max string length (sorting each string).",
+    "space_complexity": "O(n * k) to store all strings in the map.",
+    "alternatives": [
+      "Use a character-count array (size 26) turned into a string key instead of sorting — reduces time to O(n * k) since counting is linear."
+    ],
+    "key_concepts": ["Canonical signatures", "HashMap bucketing", "computeIfAbsent pattern"],
+    "common_mistakes": [
+      "Using the unsorted string as the key (defeats the purpose).",
+      "Forgetting that order within a group doesn't matter — don't over-engineer sorting the output."
+    ]
+  },
+  "Best Time to Buy and Sell Stock": {
+    "code": "class Solution {\n    public int maxProfit(int[] prices) {\n        int minPrice = Integer.MAX_VALUE;\n        int maxProfit = 0;\n        for (int price : prices) {\n            if (price < minPrice) {\n                minPrice = price;\n            } else if (price - minPrice > maxProfit) {\n                maxProfit = price - minPrice;\n            }\n        }\n        return maxProfit;\n    }\n}",
+    "explanation": [
+      "Track the minimum price seen so far as we scan left to right.",
+      "At each price, check the profit if we sold today having bought at the lowest price so far.",
+      "Update the running maximum profit whenever this beats the current best.",
+      "Update the running minimum whenever we find a new lower price."
+    ],
+    "dry_run": "prices=[7,1,5,3,6,4]\nminPrice=7->1 (price 1 < 7), profit checks: at 5, profit=4; at 3, profit stays 4; at 6, profit=5; at 4, stays 5\nreturn 5",
+    "time_complexity": "O(n) — single pass through the prices array.",
+    "space_complexity": "O(1) — only two variables tracked.",
+    "alternatives": [
+      "Brute force checking every buy/sell pair — O(n^2) time, O(1) space.",
+      "This is a special case of Kadane's algorithm applied to price differences."
+    ],
+    "key_concepts": ["Single-pass greedy tracking", "Kadane's algorithm relation"],
+    "common_mistakes": [
+      "Selling before buying is invalid — the single-pass min-tracking approach naturally avoids this since minPrice always comes from an earlier index.",
+      "Returning a negative profit instead of 0 when prices only decrease."
+    ]
+  },
+  "Longest Substring Without Repeating Characters": {
+    "code": "class Solution {\n    public int lengthOfLongestSubstring(String s) {\n        Map<Character, Integer> lastSeen = new HashMap<>();\n        int left = 0, maxLen = 0;\n        for (int right = 0; right < s.length(); right++) {\n            char c = s.charAt(right);\n            if (lastSeen.containsKey(c) && lastSeen.get(c) >= left) {\n                left = lastSeen.get(c) + 1;\n            }\n            lastSeen.put(c, right);\n            maxLen = Math.max(maxLen, right - left + 1);\n        }\n        return maxLen;\n    }\n}",
+    "explanation": [
+      "Use a sliding window [left, right] and a HashMap that stores the last index each character was seen.",
+      "As right expands, if the current character was seen before AND that occurrence is inside the current window, jump left just past that occurrence.",
+      "Update the last-seen index for the current character.",
+      "Track the maximum window size (right - left + 1) seen so far."
+    ],
+    "dry_run": "s='abcabcbb'\nright=0 a: window[0,0] len1\nright=1 b: window[0,1] len2\nright=2 c: window[0,2] len3\nright=3 a seen at 0 (>=left) -> left=1: window[1,3] len3\nright=4 b seen at1(>=left) -> left=2: window[2,4] len3\nright=5 c seen at2(>=left)->left=3: window[3,5] len3\n... max stays 3",
+    "time_complexity": "O(n) — each character is visited by left and right pointers at most once.",
+    "space_complexity": "O(min(n, alphabet size)) for the HashMap.",
+    "alternatives": [
+      "Brute force checking all substrings — O(n^3) or O(n^2) with a set — much slower.",
+      "Use a fixed-size array (size 128 or 256) instead of a HashMap for ASCII strings for a constant-factor speedup."
+    ],
+    "key_concepts": ["Sliding window", "Two pointers", "HashMap for last-seen index"],
+    "common_mistakes": [
+      "Forgetting the `>= left` check, which can incorrectly shrink the window based on stale (out-of-window) occurrences.",
+      "Resetting the map instead of just moving `left`, which is less efficient."
+    ]
+  },
+  "Valid Parentheses": {
+    "code": "class Solution {\n    public boolean isValid(String s) {\n        Deque<Character> stack = new ArrayDeque<>();\n        Map<Character, Character> pairs = Map.of(')', '(', ']', '[', '}', '{');\n        for (char c : s.toCharArray()) {\n            if (pairs.containsKey(c)) {\n                if (stack.isEmpty() || stack.pop() != pairs.get(c)) {\n                    return false;\n                }\n            } else {\n                stack.push(c);\n            }\n        }\n        return stack.isEmpty();\n    }\n}",
+    "explanation": [
+      "Use a stack to track opening brackets as they appear.",
+      "When a closing bracket is found, pop the stack and check it matches the expected opening bracket.",
+      "If the stack is empty when we expect a match, or the popped bracket doesn't match, the string is invalid.",
+      "After processing all characters, the string is valid only if the stack is empty (no unmatched opens remain)."
+    ],
+    "dry_run": "s='({[]})'\n'(' push -> [(]\n'{' push -> [(,{]\n'[' push -> [(,{,[]\n']' pop '[' matches -> [(,{]\n'}' pop '{' matches -> [(]\n')' pop '(' matches -> []\nstack empty -> true",
+    "time_complexity": "O(n) — one pass through the string.",
+    "space_complexity": "O(n) — worst case all characters are opening brackets pushed onto the stack.",
+    "alternatives": [
+      "Repeatedly replace matched pairs like \"()\", \"[]\", \"{}\" with empty string until no changes — much slower, O(n^2)."
+    ],
+    "key_concepts": ["Stacks", "LIFO matching", "Balanced brackets"],
+    "common_mistakes": [
+      "Not checking if the stack is empty before popping (causes exceptions).",
+      "Forgetting to check the stack is empty at the very end (e.g. '(' alone would otherwise pass)."
+    ]
+  },
+  "Binary Search": {
+    "code": "class Solution {\n    public int search(int[] nums, int target) {\n        int left = 0, right = nums.length - 1;\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            if (nums[mid] == target) {\n                return mid;\n            } else if (nums[mid] < target) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n        return -1;\n    }\n}",
+    "explanation": [
+      "Maintain a search range [left, right] within the sorted array.",
+      "Compute mid using left + (right-left)/2 to avoid integer overflow.",
+      "If nums[mid] equals the target, we're done.",
+      "If nums[mid] is less than target, the target must be to the right, so move left up.",
+      "If nums[mid] is greater than target, the target must be to the left, so move right down.",
+      "If the range becomes invalid (left > right), the target isn't present."
+    ],
+    "dry_run": "nums=[-1,0,3,5,9,12], target=9\nleft=0,right=5,mid=2 nums[2]=3<9 -> left=3\nleft=3,right=5,mid=4 nums[4]=9 -> return 4",
+    "time_complexity": "O(log n) — the search range halves each iteration.",
+    "space_complexity": "O(1) iterative implementation.",
+    "alternatives": [
+      "Recursive binary search — same time complexity but O(log n) space for the call stack."
+    ],
+    "key_concepts": ["Binary search", "Sorted array invariants", "Overflow-safe midpoint calculation"],
+    "common_mistakes": [
+      "Using (left + right) / 2 which can overflow for very large arrays in some languages.",
+      "Off-by-one errors in updating left/right (should be mid+1 / mid-1, not mid).",
+      "Using < instead of <= in the while condition, which can skip the last remaining candidate."
+    ]
+  },
+  "Reverse Linked List": {
+    "code": "class Solution {\n    public ListNode reverseList(ListNode head) {\n        ListNode prev = null;\n        ListNode curr = head;\n        while (curr != null) {\n            ListNode next = curr.next;\n            curr.next = prev;\n            prev = curr;\n            curr = next;\n        }\n        return prev;\n    }\n}",
+    "explanation": [
+      "Keep track of the previous node (initially null) and the current node (initially head).",
+      "For each node, save its `next` pointer before overwriting it.",
+      "Point curr.next backward to prev, effectively reversing the link.",
+      "Advance prev to curr, and curr to the saved next node.",
+      "When curr becomes null, prev is the new head of the reversed list."
+    ],
+    "dry_run": "1->2->3->null\nprev=null,curr=1: next=2, 1.next=null, prev=1,curr=2\nprev=1,curr=2: next=3, 2.next=1, prev=2,curr=3\nprev=2,curr=3: next=null,3.next=2, prev=3,curr=null\nreturn prev=3 => 3->2->1->null",
+    "time_complexity": "O(n) — visits each node exactly once.",
+    "space_complexity": "O(1) iterative; O(n) if done recursively (call stack).",
+    "alternatives": [
+      "Recursive reversal — elegant but uses O(n) stack space.",
+      "Using an explicit stack/array to reverse — O(n) extra space, unnecessary here."
+    ],
+    "key_concepts": ["Linked list pointer manipulation", "Iterative in-place reversal"],
+    "common_mistakes": [
+      "Losing the reference to the rest of the list by not saving `next` before reassigning curr.next.",
+      "Returning `head` instead of `prev` at the end (head is now the tail!)."
+    ]
+  },
+  "Maximum Depth of Binary Tree": {
+    "code": "class Solution {\n    public int maxDepth(TreeNode root) {\n        if (root == null) return 0;\n        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n    }\n}",
+    "explanation": [
+      "Base case: an empty tree (null) has depth 0.",
+      "Recursively compute the depth of the left and right subtrees.",
+      "The depth of the current node is 1 (for itself) plus the deeper of its two subtrees.",
+      "This naturally handles unbalanced trees since each side is computed independently."
+    ],
+    "dry_run": "Tree: 3 -> (9, 20->(15,7))\nmaxDepth(9)=1\nmaxDepth(20)=1+max(maxDepth(15)=1, maxDepth(7)=1)=2\nmaxDepth(3)=1+max(1,2)=3",
+    "time_complexity": "O(n) — visits every node once.",
+    "space_complexity": "O(h) where h is the tree height, for the recursion call stack (O(n) worst case for a skewed tree).",
+    "alternatives": [
+      "Iterative BFS level-order traversal, counting levels — O(n) time, O(w) space where w is the max tree width."
+    ],
+    "key_concepts": ["Tree recursion", "DFS", "Base case handling for null nodes"],
+    "common_mistakes": [
+      "Forgetting the null base case, causing a NullPointerException.",
+      "Off-by-one: forgetting to add 1 for the current node itself."
+    ]
+  },
+  "Number of Islands": {
+    "code": "class Solution {\n    public int numIslands(char[][] grid) {\n        if (grid == null || grid.length == 0) return 0;\n        int rows = grid.length, cols = grid[0].length;\n        int count = 0;\n        for (int r = 0; r < rows; r++) {\n            for (int c = 0; c < cols; c++) {\n                if (grid[r][c] == '1') {\n                    count++;\n                    dfs(grid, r, c);\n                }\n            }\n        }\n        return count;\n    }\n\n    private void dfs(char[][] grid, int r, int c) {\n        int rows = grid.length, cols = grid[0].length;\n        if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] != '1') {\n            return;\n        }\n        grid[r][c] = '0'; // mark visited\n        dfs(grid, r + 1, c);\n        dfs(grid, r - 1, c);\n        dfs(grid, r, c + 1);\n        dfs(grid, r, c - 1);\n    }\n}",
+    "explanation": [
+      "Scan every cell in the grid. Whenever an unvisited land cell ('1') is found, it's the start of a new island — increment the count.",
+      "Immediately run a DFS (or BFS) flood-fill from that cell, marking every connected land cell as visited ('0') so it isn't counted again.",
+      "The DFS explores all 4 directions (up, down, left, right) and stops at boundaries or water/visited cells.",
+      "After scanning the whole grid, the count reflects the total number of distinct connected land components."
+    ],
+    "dry_run": "grid=[[1,1,0],[0,1,0],[0,0,1]]\n(0,0)=1 -> count=1, flood-fills (0,0),(0,1),(1,1)\n(2,2)=1 -> count=2, flood-fills (2,2)\nresult: 2 islands",
+    "time_complexity": "O(rows * cols) — every cell is visited at most twice (once by the outer scan, once by DFS).",
+    "space_complexity": "O(rows * cols) worst case for the DFS recursion stack (a grid that's entirely land).",
+    "alternatives": [
+      "BFS with a queue instead of DFS recursion — avoids stack overflow risk on very large grids.",
+      "Union-Find (Disjoint Set Union) — useful when islands need to be merged incrementally (e.g. streaming grid updates)."
+    ],
+    "key_concepts": ["Grid traversal", "DFS/BFS flood fill", "Connected components"],
+    "common_mistakes": [
+      "Not marking cells as visited, causing infinite recursion or double-counting.",
+      "Forgetting boundary checks, causing ArrayIndexOutOfBoundsException.",
+      "Mutating the input grid may not always be acceptable — clone it first if the original must be preserved."
+    ]
+  },
+  "Climbing Stairs": {
+    "code": "class Solution {\n    public int climbStairs(int n) {\n        if (n <= 2) return n;\n        int prev2 = 1, prev1 = 2;\n        for (int i = 3; i <= n; i++) {\n            int curr = prev1 + prev2;\n            prev2 = prev1;\n            prev1 = curr;\n        }\n        return prev1;\n    }\n}",
+    "explanation": [
+      "This is a disguised Fibonacci problem: ways(n) = ways(n-1) + ways(n-2), since from step n you either came from n-1 (one step) or n-2 (two steps).",
+      "Base cases: 1 way to reach step 1, 2 ways to reach step 2.",
+      "Use two variables to track the previous two results instead of a full array, since we only ever need the last two values.",
+      "Iterate up to n, rolling the two variables forward each time."
+    ],
+    "dry_run": "n=5\nprev2=1(n=1), prev1=2(n=2)\ni=3: curr=3 -> prev2=2,prev1=3\ni=4: curr=5 -> prev2=3,prev1=5\ni=5: curr=8 -> prev2=5,prev1=8\nreturn 8",
+    "time_complexity": "O(n) — single loop from 3 to n.",
+    "space_complexity": "O(1) — only two rolling variables used (optimized from O(n) array-based DP).",
+    "alternatives": [
+      "Full DP array dp[i] = dp[i-1] + dp[i-2] — O(n) time, O(n) space, easier to read but uses more memory.",
+      "Matrix exponentiation for O(log n) time when n is very large.",
+      "Naive recursion without memoization — O(2^n), exponential and impractical."
+    ],
+    "key_concepts": ["Dynamic programming", "Fibonacci-style recurrence", "Space optimization (rolling variables)"],
+    "common_mistakes": [
+      "Not handling n=1 or n=2 as base cases before entering the loop.",
+      "Using plain recursion without memoization, leading to exponential blowup for larger n."
+    ]
+  },
+  "Merge Intervals": {
+    "code": "class Solution {\n    public int[][] merge(int[][] intervals) {\n        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));\n        List<int[]> result = new ArrayList<>();\n        for (int[] interval : intervals) {\n            if (result.isEmpty() || result.get(result.size() - 1)[1] < interval[0]) {\n                result.add(interval);\n            } else {\n                result.get(result.size() - 1)[1] = Math.max(result.get(result.size() - 1)[1], interval[1]);\n            }\n        }\n        return result.toArray(new int[result.size()][]);\n    }\n}",
+    "explanation": [
+      "Sort intervals by their start time so overlapping intervals become adjacent.",
+      "Iterate through the sorted intervals, keeping a running 'result' list of merged intervals.",
+      "If the current interval's start is beyond the end of the last merged interval, it doesn't overlap — add it as a new interval.",
+      "Otherwise, it overlaps — extend the end of the last merged interval to the max of both ends."
+    ],
+    "dry_run": "intervals=[[1,3],[2,6],[8,10],[15,18]]\nsorted (already sorted by start)\n[1,3] -> result=[[1,3]]\n[2,6]: 2<=3 overlap -> merge to [1,6]\n[8,10]: 8>6 no overlap -> add [8,10]\n[15,18]: 15>10 -> add [15,18]\nresult=[[1,6],[8,10],[15,18]]",
+    "time_complexity": "O(n log n) dominated by the sort; the merge pass itself is O(n).",
+    "space_complexity": "O(n) for the result list (O(log n) to O(n) extra for the sort depending on implementation).",
+    "alternatives": [
+      "Using a sweep-line / event-based approach with +1/-1 markers at start/end points — also O(n log n)."
+    ],
+    "key_concepts": ["Sorting as preprocessing", "Greedy interval merging"],
+    "common_mistakes": [
+      "Forgetting to sort first — merging only works correctly on sorted intervals.",
+      "Using `<` vs `<=` incorrectly when checking overlap (intervals like [1,4] and [4,5] should typically merge)."
+    ]
+  },
+  "Course Schedule": {
+    "code": "class Solution {\n    public boolean canFinish(int numCourses, int[][] prerequisites) {\n        List<List<Integer>> graph = new ArrayList<>();\n        int[] indegree = new int[numCourses];\n        for (int i = 0; i < numCourses; i++) graph.add(new ArrayList<>());\n        for (int[] p : prerequisites) {\n            int course = p[0], prereq = p[1];\n            graph.get(prereq).add(course);\n            indegree[course]++;\n        }\n\n        Deque<Integer> queue = new ArrayDeque<>();\n        for (int i = 0; i < numCourses; i++) {\n            if (indegree[i] == 0) queue.add(i);\n        }\n\n        int visited = 0;\n        while (!queue.isEmpty()) {\n            int curr = queue.poll();\n            visited++;\n            for (int next : graph.get(curr)) {\n                indegree[next]--;\n                if (indegree[next] == 0) queue.add(next);\n            }\n        }\n\n        return visited == numCourses;\n    }\n}",
+    "explanation": [
+      "Model courses and prerequisites as a directed graph: an edge from prereq -> course means prereq must be completed first.",
+      "Compute the in-degree (number of prerequisites) for every course.",
+      "This is Kahn's algorithm for topological sorting: start with all courses that have zero prerequisites (in-degree 0) in a queue.",
+      "Process the queue: for each completed course, decrement the in-degree of its dependents. If any dependent's in-degree hits 0, it's now ready and gets queued.",
+      "If we can process (visit) all numCourses this way, there's no cycle and the schedule is possible. If some courses never reach in-degree 0, a cycle exists and it's impossible."
+    ],
+    "dry_run": "numCourses=2, prerequisites=[[1,0]] (course1 needs course0)\ngraph: 0->[1], indegree=[0,1]\nqueue starts with [0]\npoll 0: visited=1, decrement indegree[1] to 0, queue=[1]\npoll 1: visited=2, no dependents\nvisited==numCourses(2) -> true",
+    "time_complexity": "O(V + E) where V is numCourses and E is the number of prerequisite pairs.",
+    "space_complexity": "O(V + E) for the adjacency list, indegree array, and queue.",
+    "alternatives": [
+      "DFS-based cycle detection using a 3-color (unvisited/visiting/visited) marking scheme — also O(V+E), avoids building a queue but uses recursion stack instead."
+    ],
+    "key_concepts": ["Topological sort", "Kahn's algorithm", "Cycle detection in directed graphs"],
+    "common_mistakes": [
+      "Confusing the direction of the edge (course -> prereq vs prereq -> course) which inverts the whole algorithm.",
+      "Forgetting that a course with no prerequisites and no dependents is still trivially schedulable.",
+      "Not handling self-loops or duplicate prerequisite pairs in the input."
+    ]
+  },
+  "Top K Frequent Elements": {
+    "code": "class Solution {\n    public int[] topKFrequent(int[] nums, int k) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        for (int n : nums) freq.merge(n, 1, Integer::sum);\n\n        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[1] - b[1]); // min-heap by frequency\n        for (Map.Entry<Integer, Integer> entry : freq.entrySet()) {\n            heap.offer(new int[] { entry.getKey(), entry.getValue() });\n            if (heap.size() > k) heap.poll();\n        }\n\n        int[] result = new int[k];\n        for (int i = k - 1; i >= 0; i--) {\n            result[i] = heap.poll()[0];\n        }\n        return result;\n    }\n}",
+    "explanation": [
+      "Count the frequency of every number using a HashMap.",
+      "Use a min-heap (priority queue ordered by frequency) that never exceeds size k.",
+      "Push each (value, frequency) pair; if the heap grows beyond k, pop the smallest-frequency element — this keeps only the top-k frequent elements in the heap at all times.",
+      "At the end, the heap contains exactly the k most frequent elements; extract them (smallest-frequency first, so fill the result array from the back for descending order if desired)."
+    ],
+    "dry_run": "nums=[1,1,1,2,2,3], k=2\nfreq={1:3, 2:2, 3:1}\nheap processing: push (1,3)->size1; push(2,2)->size2; push(3,1)->size3>2 so poll smallest (3,1)\nheap left with (2,2) and (1,3)\nresult (order may vary) = [2,1] or [1,2] with counts 2 and 3",
+    "time_complexity": "O(n log k) — building the frequency map is O(n); heap operations are O(log k) each, done for up to n distinct elements.",
+    "space_complexity": "O(n + k) — O(n) for the frequency map, O(k) for the heap.",
+    "alternatives": [
+      "Bucket sort by frequency — O(n) time since frequencies are bounded by n, avoiding the log factor entirely.",
+      "Sort all (value, frequency) pairs by frequency descending and take the first k — O(n log n), simpler but slower for large n."
+    ],
+    "key_concepts": ["Hash map frequency counting", "Min-heap of size k pattern", "Bucket sort as a linear-time alternative"],
+    "common_mistakes": [
+      "Using a max-heap of all elements instead of a bounded min-heap of size k — correct but less efficient (O(n log n) instead of O(n log k)).",
+      "Forgetting to bound the heap size, which defeats the purpose of using a heap at all."
+    ]
+  },
+  "Word Search": {
+    "code": "class Solution {\n    public boolean exist(char[][] board, String word) {\n        int rows = board.length, cols = board[0].length;\n        for (int r = 0; r < rows; r++) {\n            for (int c = 0; c < cols; c++) {\n                if (dfs(board, word, r, c, 0)) return true;\n            }\n        }\n        return false;\n    }\n\n    private boolean dfs(char[][] board, String word, int r, int c, int idx) {\n        if (idx == word.length()) return true;\n        if (r < 0 || c < 0 || r >= board.length || c >= board[0].length\n                || board[r][c] != word.charAt(idx)) {\n            return false;\n        }\n\n        char temp = board[r][c];\n        board[r][c] = '#'; // mark as visited\n\n        boolean found = dfs(board, word, r + 1, c, idx + 1)\n                || dfs(board, word, r - 1, c, idx + 1)\n                || dfs(board, word, r, c + 1, idx + 1)\n                || dfs(board, word, r, c - 1, idx + 1);\n\n        board[r][c] = temp; // backtrack: restore the cell\n        return found;\n    }\n}",
+    "explanation": [
+      "Try starting the word search from every cell in the grid.",
+      "Use DFS/backtracking: at each step, check the current cell matches the expected character in the word.",
+      "Temporarily mark the current cell as visited (e.g. '#') to prevent reusing the same cell twice in one path.",
+      "Recursively try all 4 directions for the next character.",
+      "After exploring, restore the cell's original value (backtrack) so other search paths can use it.",
+      "If any starting cell leads to matching the full word, return true."
+    ],
+    "dry_run": "board=[['A','B'],['C','D']], word='ABCD' (not adjacent in this small example, illustrative)\nStart (0,0)='A' matches idx0, mark visited, try neighbors for 'B': (0,1)='B' matches idx1...\nContinues until idx==word.length() or all paths fail",
+    "time_complexity": "O(rows * cols * 4^L) where L is the word length — worst case branching factor 4 at each of L steps, tried from every starting cell.",
+    "space_complexity": "O(L) for the recursion stack (word length), ignoring input storage.",
+    "alternatives": [
+      "Trie-based search when searching for multiple words simultaneously (see Word Search II) — avoids redundant DFS restarts per word."
+    ],
+    "key_concepts": ["Backtracking", "DFS on grids", "In-place visited marking with restoration"],
+    "common_mistakes": [
+      "Forgetting to restore (backtrack) the board cell after exploring, which corrupts future search paths.",
+      "Not checking board boundaries before accessing board[r][c], causing exceptions.",
+      "Re-visiting the same cell within a single path (must mark visited during the current DFS branch)."
+    ]
+  },
+  "Invert Binary Tree": {
+    "code": "class Solution {\n    public TreeNode invertTree(TreeNode root) {\n        if (root == null) return null;\n        TreeNode temp = root.left;\n        root.left = invertTree(root.right);\n        root.right = invertTree(temp);\n        return root;\n    }\n}",
+    "explanation": [
+      "Base case: an empty subtree (null) inverts to itself.",
+      "Swap the left and right children of the current node.",
+      "Recursively invert the (now-swapped) left and right subtrees.",
+      "Return the current node once its subtree is fully inverted."
+    ],
+    "dry_run": "Tree: 4 -> (2->(1,3), 7->(6,9))\ninvert(4): swap children -> left=invert(7), right=invert(2)\ninvert(7): swap -> left=invert(9)=9, right=invert(6)=6 => 7->(9,6)\ninvert(2): swap -> left=invert(3)=3, right=invert(1)=1 => 2->(3,1)\nResult: 4 -> (7->(9,6), 2->(3,1))",
+    "time_complexity": "O(n) — every node is visited exactly once.",
+    "space_complexity": "O(h) recursion stack, where h is tree height (O(n) worst case for a skewed tree, O(log n) for a balanced tree).",
+    "alternatives": [
+      "Iterative BFS using a queue, swapping children as each node is dequeued — same O(n) time, O(w) space where w is max tree width."
+    ],
+    "key_concepts": ["Tree recursion", "DFS", "In-place mutation of tree structure"],
+    "common_mistakes": [
+      "Forgetting to save the original left child in a temp variable before overwriting it — this loses the reference needed for the right assignment.",
+      "Not handling the null base case, which causes a NullPointerException."
+    ]
+  }
+}

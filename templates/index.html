@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Tracker · Blind 75 &amp; NeetCode 150</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <div class="brand-text">
+        <strong>DSA Tracker</strong>
+        <small>Blind 75 &amp; NeetCode 150</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-icon">▦</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="problems" data-list="all">
+        <span class="nav-icon">☰</span> All Problems
+      </button>
+      <button class="nav-item" data-view="problems" data-list="blind75">
+        <span class="nav-icon">◆</span> Blind 75
+      </button>
+      <button class="nav-item" data-view="problems" data-list="neetcode150">
+        <span class="nav-icon">◇</span> NeetCode 150
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light mode">
+        <span id="theme-icon">🌙</span> <span id="theme-label">Dark mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open menu">☰</button>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- Dashboard View -->
+    <section id="view-dashboard" class="view active">
+      <header class="view-header">
+        <h1>Dashboard</h1>
+        <p class="subtitle">Your Blind 75 &amp; NeetCode 150 progress at a glance.</p>
+      </header>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Total Problems</span>
+          <span class="stat-value" id="stat-total">–</span>
+        </div>
+        <div class="stat-card accent-solved">
+          <span class="stat-label">Solved</span>
+          <span class="stat-value" id="stat-solved">–</span>
+        </div>
+        <div class="stat-card accent-progress">
+          <span class="stat-label">In Progress</span>
+          <span class="stat-value" id="stat-in-progress">–</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Remaining</span>
+          <span class="stat-value" id="stat-remaining">–</span>
+        </div>
+        <div class="stat-card accent-streak">
+          <span class="stat-label">Daily Streak</span>
+          <span class="stat-value" id="stat-streak">–</span>
+        </div>
+      </div>
+
+      <div class="dash-row">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Overall Completion</h2>
+            <span id="completion-pct" class="pct-badge">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="overall-progress-fill" style="width:0%"></div>
+          </div>
+
+          <div class="mini-progress-row">
+            <div class="mini-progress">
+              <div class="mini-progress-label">
+                <span>Blind 75</span>
+                <span id="blind75-fraction">0 / 0</span>
+              </div>
+              <div class="progress-bar-track small">
+                <div class="progress-bar-fill blind" id="blind75-fill" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="mini-progress">
+              <div class="mini-progress-label">
+                <span>NeetCode 150</span>
+                <span id="neetcode150-fraction">0 / 0</span>
+              </div>
+              <div class="progress-bar-track small">
+                <div class="progress-bar-fill neetcode" id="neetcode150-fill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recently Solved</h2>
+          </div>
+          <ul class="recent-list" id="recent-list">
+            <li class="empty-state">Nothing solved yet — go crack a problem! 💪</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Category-wise Progress</h2>
+        </div>
+        <div class="category-grid" id="category-grid"></div>
+      </div>
+    </section>
+
+    <!-- Problems View -->
+    <section id="view-problems" class="view">
+      <header class="view-header">
+        <h1 id="problems-title">All Problems</h1>
+        <p class="subtitle" id="problems-subtitle">Search and filter the full problem set.</p>
+      </header>
+
+      <div class="filters">
+        <input type="text" id="search-input" class="search-input" placeholder="Search by title or #number (e.g. &quot;two sum&quot; or &quot;1&quot;)">
+
+        <select id="filter-category" class="filter-select">
+          <option value="all">All Categories</option>
+        </select>
+
+        <select id="filter-difficulty" class="filter-select">
+          <option value="all">All Difficulties</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+
+        <select id="filter-status" class="filter-select">
+          <option value="all">All Statuses</option>
+          <option value="Not Started">Not Started</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Solved">Solved</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="problems-table">
+          <thead>
+            <tr>
+              <th class="col-status">Status</th>
+              <th class="col-num">#</th>
+              <th>Title</th>
+              <th class="col-cat">Category</th>
+              <th class="col-diff">Difficulty</th>
+              <th class="col-tags">List</th>
+            </tr>
+          </thead>
+          <tbody id="problems-tbody">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+        <p id="no-results" class="empty-state" style="display:none;">No problems match your filters.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Problem Detail Modal -->
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+
+    <div class="modal-header">
+      <h2 id="modal-title">Problem Title</h2>
+      <a id="modal-link" href="#" target="_blank" rel="noopener" class="leetcode-link">Open on LeetCode ↗</a>
+    </div>
+
+    <div class="modal-meta">
+      <span id="modal-number" class="meta-chip">#0</span>
+      <span id="modal-category" class="meta-chip">Category</span>
+      <span id="modal-difficulty" class="meta-chip">Difficulty</span>
+      <span id="modal-list-tags" class="meta-chip"></span>
+    </div>
+
+    <div class="modal-tabs">
+      <button class="tab-btn active" data-tab="progress">Progress &amp; Notes</button>
+      <button class="tab-btn" data-tab="solution">Solution</button>
+    </div>
+
+    <!-- Progress Tab -->
+    <div class="tab-panel active" id="tab-progress">
+      <div class="field-row">
+        <label for="status-select">Status</label>
+        <select id="status-select">
+          <option value="Not Started">Not Started</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Solved">Solved</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label for="date-solved-input">Date Solved</label>
+        <input type="date" id="date-solved-input">
+      </div>
+      <div class="field-row column">
+        <label for="notes-textarea">Personal Notes</label>
+        <textarea id="notes-textarea" rows="4" placeholder="Approach, gotchas, things to remember..."></textarea>
+      </div>
+      <div class="field-row column">
+        <label for="user-solution-textarea">Your Java Solution (optional)</label>
+        <textarea id="user-solution-textarea" rows="8" class="code-textarea" placeholder="Paste or write your own solution here..."></textarea>
+      </div>
+      <button id="save-progress-btn" class="btn-primary">Save</button>
+      <span id="save-status" class="save-status"></span>
+    </div>
+
+    <!-- Solution Tab -->
+    <div class="tab-panel" id="tab-solution">
+      <div id="solution-loading" class="empty-state">Loading solution…</div>
+      <div id="solution-content" style="display:none;">
+
+        <div class="solution-block">
+          <h3>Optimized Java Solution</h3>
+          <pre class="code-block"><code id="sol-code"></code></pre>
+        </div>
+
+        <div class="solution-block">
+          <h3>Step-by-Step Explanation</h3>
+          <ol id="sol-explanation" class="explanation-list"></ol>
+        </div>
+
+        <div class="solution-block">
+          <h3>Dry Run / Example</h3>
+          <pre class="code-block plain" id="sol-dry-run"></pre>
+        </div>
+
+        <div class="solution-grid">
+          <div class="solution-block">
+            <h3>Time Complexity</h3>
+            <p id="sol-time"></p>
+          </div>
+          <div class="solution-block">
+            <h3>Space Complexity</h3>
+            <p id="sol-space"></p>
+          </div>
+        </div>
+
+        <div class="solution-block">
+          <h3>Alternative Approaches</h3>
+          <ul id="sol-alternatives" class="bullet-list"></ul>
+        </div>
+
+        <div class="solution-block">
+          <h3>Key Interview Concepts</h3>
+          <div id="sol-concepts" class="chip-row"></div>
+        </div>
+
+        <div class="solution-block">
+          <h3>Common Mistakes &amp; Edge Cases</h3>
+          <ul id="sol-mistakes" class="bullet-list warn"></ul>
+        </div>
+      </div>
+
+      <div id="solution-empty" class="empty-state" style="display:none;"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
